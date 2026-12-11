@@ -26,6 +26,12 @@ final class LiveScoreboard implements Scoreboard {
     }
 
     @Override
+    public void finishGame(MatchId id) {
+        Match match = findMatch(id);
+        matches.remove(match.id());
+    }
+
+    @Override
     public List<Match> getSummary() {
         return List.copyOf(matches.values());
     }

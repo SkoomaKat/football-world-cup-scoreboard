@@ -35,6 +35,33 @@ class LiveScoreboardTest {
                 .isInstanceOf(MatchNotFoundException.class);
     }
 
+    @Test
+    void finishedGameIsRemovedFromSummary() {
+        MatchId mexicoCanada = scoreboard.startGame("Mexico", "Canada");
+        scoreboard.startGame("Spain", "Brazil");
+
+        scoreboard.finishGame(mexicoCanada);
+
+        assertThat(summaryLines()).containsExactly("Spain 0 - Brazil 0");
+    }
+
+    @Test
+    void finishingUnknownMatchThrows() {
+        MatchId unknown = MatchId.random();
+
+        assertThatThrownBy(() -> scoreboard.finishGame(unknown))
+                .isInstanceOf(MatchNotFoundException.class);
+    }
+
+    @Test
+    void finishingAlreadyFinishedMatchThrows() {
+        MatchId match = scoreboard.startGame("Mexico", "Canada");
+        scoreboard.finishGame(match);
+
+        assertThatThrownBy(() -> scoreboard.finishGame(match))
+                .isInstanceOf(MatchNotFoundException.class);
+    }
+
     private List<String> summaryLines() {
         return scoreboard.getSummary().stream()
                 .map(LiveScoreboardTest::line)

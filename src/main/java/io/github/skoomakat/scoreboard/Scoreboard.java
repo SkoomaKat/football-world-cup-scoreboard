@@ -22,6 +22,13 @@ public interface Scoreboard {
     void updateScore(MatchId id, int homeScore, int awayScore);
 
     /**
+     * Removes a live match from the scoreboard.
+     *
+     * @throws MatchNotFoundException if no live match has this id
+     */
+    void finishGame(MatchId id);
+
+    /**
      * Returns the matches currently on the scoreboard.
      */
     List<Match> getSummary();
