@@ -8,6 +8,13 @@ import java.util.List;
 public interface Scoreboard {
 
     /**
+     * Creates an empty in-memory scoreboard that is safe to use from several threads.
+     */
+    static Scoreboard inMemory() {
+        return new SynchronizedScoreboard(new LiveScoreboard());
+    }
+
+    /**
      * Starts a new match with a 0-0 score and adds it to the scoreboard.
      *
      * @return the id to use when updating or finishing this match
