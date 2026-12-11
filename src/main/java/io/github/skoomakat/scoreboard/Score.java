@@ -6,4 +6,8 @@ package io.github.skoomakat.scoreboard;
 public record Score(int home, int away) {
 
     public static final Score ZERO = new Score(0, 0);
+
+    public int total() {
+        return home + away;
+    }
 }

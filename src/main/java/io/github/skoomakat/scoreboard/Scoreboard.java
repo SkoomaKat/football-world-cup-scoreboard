@@ -29,7 +29,9 @@ public interface Scoreboard {
     void finishGame(MatchId id);
 
     /**
-     * Returns the matches currently on the scoreboard.
+     * Returns the live matches, highest total score first. Matches with the same total
+     * are listed with the most recently started first.
+     * The list is an unmodifiable snapshot: later changes to the scoreboard do not affect it.
      */
     List<Match> getSummary();
 }

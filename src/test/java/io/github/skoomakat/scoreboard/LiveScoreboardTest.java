@@ -62,6 +62,66 @@ class LiveScoreboardTest {
                 .isInstanceOf(MatchNotFoundException.class);
     }
 
+    @Test
+    void summaryShowsHighestTotalScoreFirst() {
+        play("Mexico", 1, "Canada", 0);
+        play("Spain", 2, "Brazil", 1);
+
+        assertThat(summaryLines()).containsExactly(
+                "Spain 2 - Brazil 1",
+                "Mexico 1 - Canada 0");
+    }
+
+    @Test
+    void summaryShowsMostRecentlyStartedFirstWhenTotalsAreEqual() {
+        play("Mexico", 1, "Canada", 1);
+        play("Spain", 2, "Brazil", 0);
+
+        assertThat(summaryLines()).containsExactly(
+                "Spain 2 - Brazil 0",
+                "Mexico 1 - Canada 1");
+    }
+
+    @Test
+    void summaryMatchesTheExampleInTheBrief() {
+        play("Mexico", 0, "Canada", 5);
+        play("Spain", 10, "Brazil", 2);
+        play("Germany", 2, "France", 2);
+        play("Uruguay", 6, "Italy", 6);
+        play("Argentina", 3, "Australia", 1);
+
+        assertThat(summaryLines()).containsExactly(
+                "Uruguay 6 - Italy 6",
+                "Spain 10 - Brazil 2",
+                "Mexico 0 - Canada 5",
+                "Argentina 3 - Australia 1",
+                "Germany 2 - France 2");
+    }
+
+    @Test
+    void summaryIsNotChangedByLaterUpdates() {
+        MatchId match = scoreboard.startGame("Mexico", "Canada");
+        List<Match> summary = scoreboard.getSummary();
+
+        scoreboard.updateScore(match, 1, 0);
+
+        assertThat(summary).extracting(Match::score).containsExactly(Score.ZERO);
+    }
+
+    @Test
+    void summaryCannotBeModified() {
+        scoreboard.startGame("Mexico", "Canada");
+        List<Match> summary = scoreboard.getSummary();
+
+        assertThatThrownBy(summary::clear)
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    private void play(String homeTeam, int homeScore, String awayTeam, int awayScore) {
+        MatchId match = scoreboard.startGame(homeTeam, awayTeam);
+        scoreboard.updateScore(match, homeScore, awayScore);
+    }
+
     private List<String> summaryLines() {
         return scoreboard.getSummary().stream()
                 .map(LiveScoreboardTest::line)
