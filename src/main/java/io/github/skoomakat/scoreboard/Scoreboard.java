@@ -11,13 +11,17 @@ public interface Scoreboard {
      * Starts a new match with a 0-0 score and adds it to the scoreboard.
      *
      * @return the id to use when updating or finishing this match
+     * @throws NullPointerException     if a team name is null
+     * @throws IllegalArgumentException if a team name is blank
      */
     MatchId startGame(String homeTeam, String awayTeam);
 
     /**
      * Replaces the score of a live match with the given absolute score.
+     * A score may go down, for example when a goal is disallowed.
      *
-     * @throws MatchNotFoundException if no live match has this id
+     * @throws MatchNotFoundException   if no live match has this id
+     * @throws IllegalArgumentException if a score is negative
      */
     void updateScore(MatchId id, int homeScore, int awayScore);
 

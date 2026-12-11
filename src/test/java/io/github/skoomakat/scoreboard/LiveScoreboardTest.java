@@ -36,6 +36,32 @@ class LiveScoreboardTest {
     }
 
     @Test
+    void startingWithBlankTeamNameThrows() {
+        assertThatThrownBy(() -> scoreboard.startGame(" ", "Canada"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void scoreCanGoDownWhenAGoalIsDisallowed() {
+        MatchId match = scoreboard.startGame("Mexico", "Canada");
+        scoreboard.updateScore(match, 2, 1);
+
+        scoreboard.updateScore(match, 1, 1);
+
+        assertThat(summaryLines()).containsExactly("Mexico 1 - Canada 1");
+    }
+
+    @Test
+    void negativeScoreIsRejectedAndPreviousScoreIsKept() {
+        MatchId match = scoreboard.startGame("Mexico", "Canada");
+        scoreboard.updateScore(match, 1, 0);
+
+        assertThatThrownBy(() -> scoreboard.updateScore(match, -1, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(summaryLines()).containsExactly("Mexico 1 - Canada 0");
+    }
+
+    @Test
     void finishedGameIsRemovedFromSummary() {
         MatchId mexicoCanada = scoreboard.startGame("Mexico", "Canada");
         scoreboard.startGame("Spain", "Brazil");
