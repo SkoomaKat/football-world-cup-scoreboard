@@ -3,6 +3,7 @@ package io.github.skoomakat.scoreboard;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Keeps the live matches in memory. Not thread-safe.
@@ -19,7 +20,18 @@ final class LiveScoreboard implements Scoreboard {
     }
 
     @Override
+    public void updateScore(MatchId id, int homeScore, int awayScore) {
+        Match match = findMatch(id);
+        matches.put(id, match.withScore(new Score(homeScore, awayScore)));
+    }
+
+    @Override
     public List<Match> getSummary() {
         return List.copyOf(matches.values());
+    }
+
+    private Match findMatch(MatchId id) {
+        return Optional.ofNullable(matches.get(id))
+                .orElseThrow(() -> new MatchNotFoundException(id));
     }
 }

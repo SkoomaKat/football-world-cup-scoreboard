@@ -15,6 +15,13 @@ public interface Scoreboard {
     MatchId startGame(String homeTeam, String awayTeam);
 
     /**
+     * Replaces the score of a live match with the given absolute score.
+     *
+     * @throws MatchNotFoundException if no live match has this id
+     */
+    void updateScore(MatchId id, int homeScore, int awayScore);
+
+    /**
      * Returns the matches currently on the scoreboard.
      */
     List<Match> getSummary();
