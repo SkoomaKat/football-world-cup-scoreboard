@@ -42,6 +42,56 @@ class LiveScoreboardTest {
     }
 
     @Test
+    void startingTeamAgainstItselfThrows() {
+        assertThatThrownBy(() -> scoreboard.startGame("Spain", "spain"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void startingWithHomeTeamAlreadyPlayingThrows() {
+        scoreboard.startGame("Spain", "Brazil");
+
+        assertThatThrownBy(() -> scoreboard.startGame("Brazil", "Italy"))
+                .isInstanceOf(TeamAlreadyPlayingException.class);
+    }
+
+    @Test
+    void startingWithAwayTeamAlreadyPlayingThrows() {
+        scoreboard.startGame("Spain", "Brazil");
+
+        assertThatThrownBy(() -> scoreboard.startGame("Italy", "Spain"))
+                .isInstanceOf(TeamAlreadyPlayingException.class);
+    }
+
+    @Test
+    void teamAlreadyPlayingIsFoundIgnoringCaseAndSpaces() {
+        scoreboard.startGame("Spain", "Brazil");
+
+        assertThatThrownBy(() -> scoreboard.startGame(" spain ", "Italy"))
+                .isInstanceOf(TeamAlreadyPlayingException.class);
+    }
+
+    @Test
+    void rejectedStartLeavesSummaryUnchanged() {
+        scoreboard.startGame("Spain", "Brazil");
+
+        assertThatThrownBy(() -> scoreboard.startGame("Italy", "Spain"))
+                .isInstanceOf(TeamAlreadyPlayingException.class);
+        assertThat(summaryLines()).containsExactly("Spain 0 - Brazil 0");
+    }
+
+    @Test
+    void teamsCanPlayAgainAfterTheirMatchFinishes() {
+        MatchId firstMatch = scoreboard.startGame("Spain", "Brazil");
+        scoreboard.finishGame(firstMatch);
+
+        MatchId rematch = scoreboard.startGame("Spain", "Brazil");
+
+        assertThat(rematch).isNotEqualTo(firstMatch);
+        assertThat(summaryLines()).containsExactly("Spain 0 - Brazil 0");
+    }
+
+    @Test
     void scoreCanGoDownWhenAGoalIsDisallowed() {
         MatchId match = scoreboard.startGame("Mexico", "Canada");
         scoreboard.updateScore(match, 2, 1);

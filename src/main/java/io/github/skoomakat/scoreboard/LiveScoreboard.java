@@ -20,8 +20,12 @@ final class LiveScoreboard implements Scoreboard {
 
     @Override
     public MatchId startGame(String homeTeam, String awayTeam) {
-        Match match = new Match(MatchId.random(), new Team(homeTeam), new Team(awayTeam), Score.ZERO,
-                nextStartSequence++);
+        Team home = new Team(homeTeam);
+        Team away = new Team(awayTeam);
+        requireNotPlaying(home);
+        requireNotPlaying(away);
+
+        Match match = new Match(MatchId.random(), home, away, Score.ZERO, nextStartSequence++);
         matches.put(match.id(), match);
         return match.id();
     }
@@ -43,6 +47,12 @@ final class LiveScoreboard implements Scoreboard {
         return matches.values().stream()
                 .sorted(SUMMARY_ORDER)
                 .toList();
+    }
+
+    private void requireNotPlaying(Team team) {
+        if (matches.values().stream().anyMatch(match -> match.involves(team))) {
+            throw new TeamAlreadyPlayingException(team);
+        }
     }
 
     private Match findMatch(MatchId id) {
